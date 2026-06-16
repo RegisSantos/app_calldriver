@@ -29,17 +29,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.regis.calldriver.ui.theme.MainBlack
 import com.regis.calldriver.ui.theme.MainYellow
+import com.regis.calldriver.util.Validator
 
 @Composable
 fun LoginScreen(
     onBackClick: () -> Unit,
-    onRegisterClick: () -> Unit
+    onRegisterClick: () -> Unit,
+    onShowAlert: (String, () -> Unit) -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
-    // Gerenciador de foco nativo do Compose
     val focusManager = LocalFocusManager.current
 
     Column(
@@ -49,17 +50,15 @@ fun LoginScreen(
             .statusBarsPadding()
             .imePadding()
             .padding(16.dp)
-            // NOVO: Remove o foco ao clicar em qualquer área vazia do fundo
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null // Remove o efeito visual de onda (ripple) ao tocar no fundo
+                indication = null
             ) {
                 focusManager.clearFocus()
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // Top Bar com a Seta de Voltar
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Start
@@ -73,7 +72,6 @@ fun LoginScreen(
             }
         }
 
-        // Bloco centralizado e RESPONSIVO COM SCROLL
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -85,7 +83,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Título
             Text(
                 text = buildAnnotatedString {
                     withStyle(style = SpanStyle(color = Color.White, fontWeight = FontWeight.ExtraBold)) { append("Call") }
@@ -102,7 +99,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Campo E-mail
             OutlinedTextField(
                 value = email,
                 onValueChange = { if (it.length <= 50) email = it },
@@ -120,7 +116,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo Senha
             OutlinedTextField(
                 value = password,
                 onValueChange = { if (it.length <= 50) password = it },
@@ -147,7 +142,25 @@ fun LoginScreen(
 
             // Botão Entrar
             Button(
-                onClick = { /* Lógica futura */ },
+                onClick = {
+                    // 1. Validações de formato gerais que já tínhamos criado
+                    if (email.isBlank() || password.isBlank()) {
+                        onShowAlert("Por favor, preencha todos os campos!") {}
+                    } else if (!Validator.isValidEmail(email)) {
+                        onShowAlert("Formato inválido de email") {}
+                    } else if (!Validator.isValidPassword(password)) {
+                        onShowAlert("A senha deve ter, no mínimo, 6 caracteres") {}
+                    } else {
+                        // 2. Validação das Credenciais Temporárias (MOCK)
+                        if (email == "admin@xcode.com" && password == "adminsenha0") {
+                            onShowAlert("Login efetuado com sucesso!") {
+                                // O redirecionamento automático para a HomeScreen vai rodar aqui
+                            }
+                        } else {
+                            onShowAlert("E-mail ou senha incorretos!") {}
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MainYellow, contentColor = MainBlack),
                 shape = RoundedCornerShape(12.dp)
@@ -157,7 +170,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Link para Cadastro
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Não tem uma conta? ", color = Color.White, fontSize = 15.sp)
                 TextButton(onClick = onRegisterClick, contentPadding = PaddingValues(0.dp)) {

@@ -29,11 +29,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.regis.calldriver.ui.theme.MainBlack
 import com.regis.calldriver.ui.theme.MainYellow
+import com.regis.calldriver.util.Validator
 
 @Composable
 fun RegisterScreen(
     onBackClick: () -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    onShowAlert: (String, () -> Unit) -> Unit // ATUALIZADO: Agora aceita uma ação pós-alerta
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -41,7 +43,6 @@ fun RegisterScreen(
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
 
-    // Gerenciador de foco nativo do Compose
     val focusManager = LocalFocusManager.current
 
     Column(
@@ -51,23 +52,20 @@ fun RegisterScreen(
             .statusBarsPadding()
             .imePadding()
             .padding(16.dp)
-            // NOVO: Remove o foco ao clicar em qualquer área vazia do fundo
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null // Remove o efeito visual de onda (ripple)
+                indication = null
             ) {
                 focusManager.clearFocus()
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Seta de Voltar para Welcome
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             IconButton(onClick = onBackClick) {
                 Icon(imageVector = Icons.Default.ArrowBackIosNew, contentDescription = "Voltar", tint = MainYellow)
             }
         }
 
-        // Bloco centralizado e RESPONSIVO COM SCROLL
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -79,7 +77,6 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Título CallDriver (Branco/Amarelo)
             Text(
                 text = buildAnnotatedString {
                     withStyle(style = SpanStyle(color = Color.White, fontWeight = FontWeight.ExtraBold)) { append("Call") }
@@ -96,7 +93,6 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            // Campo Email
             OutlinedTextField(
                 value = email,
                 onValueChange = { if (it.length <= 50) email = it },
@@ -114,7 +110,6 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo Senha
             OutlinedTextField(
                 value = password,
                 onValueChange = { if (it.length <= 50) password = it },
@@ -141,7 +136,6 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo Confirmação de Senha
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { if (it.length <= 50) confirmPassword = it },
@@ -168,9 +162,23 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Botão Cadastrar
             Button(
-                onClick = { /* Registro futuro */ },
+                onClick = {
+                    if (email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
+                        onShowAlert("Por favor, preencha todos os campos!") {}
+                    } else if (!Validator.isValidEmail(email)) {
+                        onShowAlert("Formato inválido de email") {}
+                    } else if (!Validator.isValidPassword(password)) {
+                        onShowAlert("A senha deve ter, no mínimo, 6 caracteres") {}
+                    } else if (password != confirmPassword) {
+                        onShowAlert("As senhas não coincidem!") {}
+                    } else {
+                        // ATUALIZADO: Passa o bloco de navegação para rodar depois do alerta sumir
+                        onShowAlert("Cadastro efetuado com sucesso!") {
+                            // Ação executada após o alerta sumir
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MainYellow, contentColor = MainBlack),
                 shape = RoundedCornerShape(12.dp)
@@ -180,7 +188,6 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Link para Login
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Já tem uma conta? ", color = Color.White, fontSize = 15.sp)
                 TextButton(onClick = onLoginClick, contentPadding = PaddingValues(0.dp)) {

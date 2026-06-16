@@ -11,8 +11,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.regis.calldriver.ui.theme.MainBlack
 import com.regis.calldriver.ui.theme.MainYellow
+import com.regis.calldriver.ui.theme.White
 
 @Composable
 fun WelcomeScreen(
@@ -35,7 +37,7 @@ fun WelcomeScreen(
                 append("Call")
                 addStyle(
                     style = androidx.compose.ui.text.SpanStyle(
-                        color = androidx.compose.ui.graphics.Color.White,
+                        color = Color.White,
                         fontWeight = FontWeight.ExtraBold
                     ),
                     start = 0,
@@ -96,7 +98,7 @@ fun WelcomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(width = 2.dp),
+                border = BorderStroke(2.dp, White),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = MainYellow
                 ),
